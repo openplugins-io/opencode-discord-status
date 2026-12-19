@@ -6,13 +6,24 @@ An OpenCode Desktop plugin that adds **Settings → Discord Presence** for the
 ## Requirements
 
 - OpenCode Desktop 2.6.4 or newer with the Psychoscript GUI plugin API.
-- The `opencode-discord-status` daemon and its `autostart` plugin from this
-  repository.
+- Discord desktop app on the same machine.
 
 ## Install
 
-Add this directory (absolute path) to the `plugins` array in
-`~/.config/opencode/opencode.jsonc`, next to the `autostart` entry:
+The GUI ships inside the root `opencode-discord-status` plugin package:
+
+```sh
+opencode plugin add github:openplugins-io/opencode-discord-status
+```
+
+The package also starts the daemon supervisor and downloads the pinned daemon
+binary for the current platform if it is missing. Open **Settings → Discord
+Presence**, or run **OpenCode Discord presence settings** from the command
+palette.
+
+For development from a local clone, add this directory (absolute path) to the
+`plugins` array in `~/.config/opencode/opencode.jsonc`, next to the `autostart`
+entry:
 
 ```jsonc
 {
@@ -38,8 +49,12 @@ its GUI plugin folder (`plugin/`). Open **Settings → Discord Presence**, or ru
   nodes, including semantic `ui.badge` status, preview, and warning badges.
 - `plugin/preview.js` — preview formatting rules shared with the tests.
 - `plugin/package.json` — marks the plugin folder as CommonJS.
-- `server.ts` — server half: RPC `opencode-discord-status-gui` with `get` and
-  `update`, plus its JSON Schema contract.
+- `server.ts` — server half: downloads the pinned daemon binary when missing,
+  starts the autostart supervisor, and exposes the settings RPC
+  (`opencode-discord-status-gui`) with `get` and `update` plus its JSON Schema
+  contract.
+- `binary.ts` — platform/arch to release-asset mapping, SHA-256 verification,
+  and install to `bin/`.
 - `config.ts` — platform config/status paths, tolerant parsing, atomic writes,
   and update merging.
 

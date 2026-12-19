@@ -21,21 +21,32 @@ The estimate is prefixed with `~`, for example `~$2.47`; it is a list-cost
 estimate, not an amount charged.
 
 It reads OpenCode's local SQLite database and talks to the Discord desktop app
-over its local IPC socket. No plugin, no server connection, no bot token, and no
-network traffic.
+over its local IPC socket. The daemon makes no network connections and uses no
+bot token or server connection. The installable plugin package downloads the
+pinned daemon binary once if it is missing.
 
 Full setup: **[SETUP.md](SETUP.md)**. OpenCode agents can load the
 `setup-opencode-discord-status` skill in `.opencode/skills/`.
 
 ## Install from OpenPlugins
 
-Browse plugins inside OpenCode Desktop by installing the marketplace plugin:
+The repository is a single OpenCode plugin package with the autostart daemon
+supervisor, the **Settings → Discord Presence** page, and automatic download of
+the pinned daemon binary (SHA-256 verified). Install it directly:
+
+```sh
+opencode plugin add github:openplugins-io/opencode-discord-status
+```
+
+Or install the marketplace plugin once, open **Settings → Marketplace**, choose
+**Discord Presence**, and click **Install**:
 
 ```sh
 opencode plugin add github:openplugins-io/opencode-marketplace
 ```
 
-Open **Settings → Marketplace** and choose **Discord Presence**; its detail view links to these manual setup instructions.
+No Go build is needed for the plugin install. The local clone/build steps below
+remain useful for development.
 
 ## Quick start
 
@@ -73,7 +84,9 @@ as a status message**.
 
 ## Run only while OpenCode is open
 
-Add the `autostart` plugin to the global `plugins` array:
+The plugin package (`opencode plugin add github:openplugins-io/opencode-discord-status`)
+starts and stops the watcher automatically. For a local clone, add the
+`autostart` plugin to the global `plugins` array:
 
 ```jsonc
 {
@@ -97,11 +110,12 @@ To disable it temporarily, set `"options": { "enabled": false }`; set it back to
 
 ## Settings page
 
-The repo also ships an OpenCode Desktop 2.6+ GUI plugin that adds **Settings →
-Discord Presence**. It enables/disables the card and chooses which fields appear
-without editing JSON.
+The GUI is included in the root plugin package; the local `gui` path below is
+for development. It adds **Settings → Discord Presence**, enables/disables the
+card, and chooses which fields appear without editing JSON.
 
-Add the absolute `gui` directory to `plugins`, next to `autostart`:
+For a local clone, add the absolute `gui` directory to `plugins`, next to
+`autostart`:
 
 ```jsonc
 {
@@ -144,7 +158,7 @@ manually.
 
 See [gui/README.md](gui/README.md) for development and the full field list.
 
-See [SETUP.md](SETUP.md) for the LaunchAgent.
+See [SETUP.md](SETUP.md) for full setup and troubleshooting.
 
 ## What it reads
 

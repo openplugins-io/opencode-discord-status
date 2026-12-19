@@ -28,9 +28,16 @@ from the CommonJS files in `gui/plugin/` plus `gui/server.ts`.
 - `status.go` — status snapshot and atomic writer for the GUI.
 - `opencode.go` — SQL, row parsing, busy/idle, session pick, formatting.
 - `lifecycle.go` — detect whether OpenCode is running.
-- `autostart/index.ts` — OpenCode plugin that starts and stops the watcher.
-- `gui/server.ts` — server part: settings RPC (`opencode-discord-status-gui`)
-  reading/writing config and status.
+- `autostart/index.ts` — exports `setupAutostart`; local-path plugin starts and
+  stops the watcher.
+- `package.json` at the repo root — single OpenCode plugin package exporting
+  `gui/server.ts` (server plugin) and `gui/plugin/plugin.toml` (GUI manifest).
+- `gui/server.ts` — server part: downloads the platform daemon binary when
+  missing (`gui/binary.ts`, checksum verified from the pinned release), starts
+  the autostart supervisor, and serves the settings RPC
+  (`opencode-discord-status-gui`).
+- `gui/binary.ts` — maps platform/arch to release assets, verifies SHA-256,
+  installs an executable `bin/opencode-discord-status` binary.
 - `gui/plugin/` — OpenCode Desktop GUI plugin (`plugin.toml`, `init.js`,
   `state.js`, `settings-page.js`, `preview.js`): settings page, command, preview.
 - `discord/` — minimal Discord IPC client, adapted from `cc-discord-presence`.
@@ -48,6 +55,12 @@ from the CommonJS files in `gui/plugin/` plus `gui/server.ts`.
   `bin/opencode-discord-status --exit-when-closed`; it starts it with OpenCode
   and kills it on exit. Ignore `opencode-cli serve --service`; it can outlive
   the app. Do not reintroduce a launchd job.
+- **Packaging and binary:** the root package exports one server plugin
+  (`gui/server.ts`) and the GUI manifest (`gui/plugin/plugin.toml`, capability
+  `server-write`). Server setup ensures the pinned `v1.1.0` release binary for
+  the current platform exists via SHA-256-verified download, registers the
+  settings RPC, then starts autostart. Local `autostart/` and `gui/` paths must
+  keep working for development.
 - **Elapsed timer:** start it at the latest user message, not the newest
   assistant step. Assistant messages are per-step, so using them resets the
   timer constantly.

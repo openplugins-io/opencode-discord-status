@@ -6,6 +6,15 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- Single OpenCode plugin package at the repository root, installable with
+  `opencode plugin add github:openplugins-io/opencode-discord-status` and from
+  OpenPlugins Marketplace. The server entry downloads the pinned `v1.1.0`
+  daemon binary for the current platform (SHA-256 verified) when missing,
+  starts the autostart supervisor, and serves the Discord Presence settings
+  RPC; the GUI manifest ships alongside it.
+
 ### Changed
 
 - The Discord Presence settings page uses semantic `ui.badge` components: the

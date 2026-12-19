@@ -6,17 +6,36 @@ description: Use when installing, configuring, or troubleshooting opencode-disco
 # Set up opencode-discord-status
 
 Show OpenCode sessions on Discord: project, model, tokens, and cost. It reads
-OpenCode's local SQLite database. The daemon needs no plugin; an optional GUI
-plugin adds a Settings page. There is no network access.
+OpenCode's local SQLite database. The installable plugin package includes the
+autostart supervisor, a Settings page, and downloads the pinned daemon binary
+once when missing (SHA-256 verified). The daemon makes no network connections.
 
 ## Before you start
 
-- Go 1.26+ to build the binary.
 - OpenCode V2 and the Discord desktop app on the same machine, signed in.
 - No Discord Application ID is needed: the binary ships with a shared one.
   `--client-id` only changes the application name Discord shows.
+- Go 1.26+ only if building from source (not needed for the plugin install).
+
+## Install as an OpenCode plugin
+
+From OpenPlugins Marketplace, install `openplugins-io/opencode-marketplace`,
+open **Settings → Marketplace**, choose **Discord Presence**, and click
+**Install**. Or install the single package directly:
+
+```sh
+opencode plugin add github:openplugins-io/opencode-discord-status
+```
+
+Approve OpenCode's plugin trust prompt. The package includes the daemon
+autostart supervisor and the **Settings → Discord Presence** page; when the
+daemon binary is missing, plugin setup downloads the pinned release binary for
+the current platform and verifies its SHA-256 checksum. No Go build or manual
+`plugins` entries are needed.
 
 ## Build and run
+
+Use these steps when developing from a local clone.
 
 1. Clone and build:
 
@@ -63,9 +82,10 @@ app; on macOS, quit with ⌘Q (closing the window is not quitting).
 
 ## Optional settings page
 
-The GUI plugin adds **Settings → Discord Presence** to OpenCode Desktop 2.6+:
-
-Add the absolute `gui` directory to `plugins`, next to `autostart`:
+The settings page is included in the plugin package above. For local development
+from a clone, the GUI plugin adds **Settings → Discord Presence** to OpenCode
+Desktop 2.6+; add the absolute `gui` directory to `plugins`, next to
+`autostart`:
 
 ```jsonc
 {

@@ -4,14 +4,30 @@ This guide is written so a person or an OpenCode agent can follow it top to
 bottom. If you are an agent working in this repository, the
 `setup-opencode-discord-status` skill in `.opencode/skills/` is the short form.
 
-## Requirements
+## Install as an OpenCode plugin
+
+The repository is a single OpenCode plugin package: it includes the autostart
+daemon supervisor, the **Settings → Discord Presence** page, and automatic
+download of the pinned daemon binary for macOS, Linux, or Windows (SHA-256
+verified) when missing. It works with OpenCode Desktop 2.6.4+ or the CLI.
+
+```sh
+opencode plugin add github:openplugins-io/opencode-discord-status
+```
+
+Or install `github:openplugins-io/opencode-marketplace`, open **Settings →
+Marketplace**, choose **Discord Presence**, and click **Install**. Approve
+OpenCode's plugin trust prompt. No Go build is needed for this path; skip to
+**Verify** once the plugin loads.
+
+## Requirements for building from source
 
 - OpenCode V2.
 - The Discord desktop app, running and signed in, on the same machine as
   OpenCode.
 - No Discord Application ID is needed: the binary ships with a shared one. Pass
   `--client-id` only if you want your own application name.
-- Go 1.26+ to build the binary.
+- Go 1.26+ to build the binary from source.
 
 ## Build
 
