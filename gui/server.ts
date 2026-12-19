@@ -1,5 +1,7 @@
 import { Plugin } from "@opencode/plugin"
 import { Rpc } from "@opencode/plugin/rpc"
+import { setupAutostart } from "../autostart/index"
+import { ensureDiscordBinary } from "./binary"
 import {
   configPath,
   mergeConfig,
@@ -145,9 +147,11 @@ async function updateSettings(input: ConfigUpdate): Promise<Snapshot> {
 export default Plugin.define({
   id: "opencode-discord-status-gui",
   async setup(ctx) {
+    await ensureDiscordBinary()
     await ctx.rpc.register(DiscordStatusRpc, {
       get: async () => snapshot(),
       update: async (input) => updateSettings(input as ConfigUpdate),
     })
+    return setupAutostart(ctx)
   },
 })

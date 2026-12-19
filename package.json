@@ -1,0 +1,31 @@
+{
+  "name": "opencode-discord-status",
+  "version": "1.2.0",
+  "type": "module",
+  "description": "Discord Rich Presence for OpenCode V2: project, model, tokens, and cost, read locally from OpenCode's SQLite database.",
+  "author": "Danish Hakim",
+  "license": "MIT",
+  "keywords": ["opencode", "plugin", "discord", "rich-presence"],
+  "exports": {
+    ".": "./gui/server.ts",
+    "./gui-experimental": "./gui/plugin/plugin.toml"
+  },
+  "files": [
+    "gui/server.ts",
+    "gui/config.ts",
+    "gui/binary.ts",
+    "gui/plugin",
+    "autostart/index.ts"
+  ],
+  "dependencies": {
+    "@opencode/plugin": "2.6.4"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/openplugins-io/opencode-discord-status.git"
+  },
+  "homepage": "https://github.com/openplugins-io/opencode-discord-status#readme",
+  "bugs": {
+    "url": "https://github.com/openplugins-io/opencode-discord-status/issues"
+  }
+}

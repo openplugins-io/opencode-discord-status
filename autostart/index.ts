@@ -5,7 +5,11 @@ import { basename, dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)))
-const BINARY = join(ROOT, "bin", "opencode-discord-status")
+const BINARY = join(
+  ROOT,
+  "bin",
+  process.platform === "win32" ? "opencode-discord-status.exe" : "opencode-discord-status",
+)
 const LOG = join(ROOT, "watch.log")
 const KEY = Symbol.for("opencode-discord-status.autostart")
 const CHECK_INTERVAL_MS = 2_000
@@ -127,45 +131,46 @@ function supervise(entry: Entry): void {
   tick()
 }
 
+export async function setupAutostart(ctx: { options?: { enabled?: boolean } }) {
+  const globals = globalThis as Global
+
+  if (ctx?.options?.enabled === false) {
+    stopSupervisor(globals)
+    return
+  }
+
+  let entry = globals[KEY] as Entry | undefined
+
+  if (!entry) {
+    entry = { refs: 0 }
+    globals[KEY] = entry
+  }
+
+  entry.refs += 1
+
+  // Re-arm on plugin reload so supervision changes take effect without an
+  // OpenCode restart. An existing child is kept, not duplicated.
+  const current = entry
+  if (current.timer) clearInterval(current.timer)
+  current.timer = undefined
+  supervise(current)
+
+  let released = false
+
+  return async () => {
+    if (released) return
+    released = true
+
+    current.refs -= 1
+    if (current.refs > 0) return
+
+    if (current.timer) clearInterval(current.timer)
+    current.child?.kill("SIGTERM")
+    if (globals[KEY] === current) delete globals[KEY]
+  }
+}
+
 export default {
   id: "opencode-discord-status-autostart",
-
-  async setup(ctx: { options?: { enabled?: boolean } }) {
-    const globals = globalThis as Global
-
-    if (ctx?.options?.enabled === false) {
-      stopSupervisor(globals)
-      return
-    }
-
-    let entry = globals[KEY] as Entry | undefined
-
-    if (!entry) {
-      entry = { refs: 0 }
-      globals[KEY] = entry
-    }
-
-    entry.refs += 1
-
-    // Re-arm on plugin reload so supervision changes take effect without an
-    // OpenCode restart. An existing child is kept, not duplicated.
-    const current = entry
-    if (current.timer) clearInterval(current.timer)
-    current.timer = undefined
-    supervise(current)
-
-    let released = false
-
-    return async () => {
-      if (released) return
-      released = true
-
-      current.refs -= 1
-      if (current.refs > 0) return
-
-      if (current.timer) clearInterval(current.timer)
-      current.child?.kill("SIGTERM")
-      if (globals[KEY] === current) delete globals[KEY]
-    }
-  },
+  setup: setupAutostart,
 }
