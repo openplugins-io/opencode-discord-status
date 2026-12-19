@@ -49,10 +49,12 @@ its GUI plugin folder (`plugin/`). Open **Settings → Discord Presence**, or ru
   nodes, including semantic `ui.badge` status, preview, and warning badges.
 - `plugin/preview.js` — preview formatting rules shared with the tests.
 - `plugin/package.json` — marks the plugin folder as CommonJS.
-- `server.ts` — server half: downloads the pinned daemon binary when missing,
-  starts the autostart supervisor, and exposes the settings RPC
-  (`opencode-discord-status-gui`) with `get` and `update` plus its JSON Schema
-  contract.
+- `server.ts` — settings RPC (`opencode-discord-status-gui`) with `get` and
+  `update`, plus its JSON Schema contract. Stays settings-only so the local
+  `autostart` plugin keeps its `options.enabled` control.
+- `plugin-entry.ts` — root package server entry: downloads the pinned daemon
+  binary when missing, registers the settings RPC, and starts the autostart
+  supervisor.
 - `binary.ts` — platform/arch to release-asset mapping, SHA-256 verification,
   and install to `bin/`.
 - `config.ts` — platform config/status paths, tolerant parsing, atomic writes,

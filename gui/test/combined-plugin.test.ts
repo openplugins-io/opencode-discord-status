@@ -10,7 +10,8 @@ const { ensureDiscordBinary, cleanup, setupAutostart } = vi.hoisted(() => {
 vi.mock("../binary", () => ({ ensureDiscordBinary }))
 vi.mock("../../autostart/index", () => ({ setupAutostart }))
 
-import serverPlugin, { DiscordStatusRpc } from "../server"
+import serverPlugin from "../plugin-entry"
+import { DiscordStatusRpc } from "../server"
 
 beforeEach(() => {
   ensureDiscordBinary.mockClear()

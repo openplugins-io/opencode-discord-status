@@ -31,11 +31,15 @@ from the CommonJS files in `gui/plugin/` plus `gui/server.ts`.
 - `autostart/index.ts` — exports `setupAutostart`; local-path plugin starts and
   stops the watcher.
 - `package.json` at the repo root — single OpenCode plugin package exporting
-  `gui/server.ts` (server plugin) and `gui/plugin/plugin.toml` (GUI manifest).
-- `gui/server.ts` — server part: downloads the platform daemon binary when
-  missing (`gui/binary.ts`, checksum verified from the pinned release), starts
-  the autostart supervisor, and serves the settings RPC
-  (`opencode-discord-status-gui`).
+  `gui/plugin-entry.ts` (server plugin) and `gui/plugin/plugin.toml` (GUI
+  manifest).
+- `gui/plugin-entry.ts` — root package server entry: downloads the platform
+  daemon binary when missing (`gui/binary.ts`, checksum verified from the
+  pinned release), registers the settings RPC (`gui/server.ts`), and starts the
+  autostart supervisor.
+- `gui/server.ts` — settings RPC plugin (`opencode-discord-status-gui`) used by
+  the local `gui/` path; `registerDiscordStatus` is also reused by the root
+  package entry.
 - `gui/binary.ts` — maps platform/arch to release assets, verifies SHA-256,
   installs an executable `bin/opencode-discord-status` binary.
 - `gui/plugin/` — OpenCode Desktop GUI plugin (`plugin.toml`, `init.js`,
@@ -55,12 +59,14 @@ from the CommonJS files in `gui/plugin/` plus `gui/server.ts`.
   `bin/opencode-discord-status --exit-when-closed`; it starts it with OpenCode
   and kills it on exit. Ignore `opencode-cli serve --service`; it can outlive
   the app. Do not reintroduce a launchd job.
-- **Packaging and binary:** the root package exports one server plugin
-  (`gui/server.ts`) and the GUI manifest (`gui/plugin/plugin.toml`, capability
-  `server-write`). Server setup ensures the pinned `v1.1.0` release binary for
-  the current platform exists via SHA-256-verified download, registers the
-  settings RPC, then starts autostart. Local `autostart/` and `gui/` paths must
-  keep working for development.
+- **Packaging and binary:** the root package exports one combined server plugin
+  (`gui/plugin-entry.ts`) and the GUI manifest (`gui/plugin/plugin.toml`,
+  capability `server-write`). Root setup ensures the pinned `v1.1.0` release
+  binary for the current platform exists via SHA-256-verified download,
+  registers the settings RPC, then starts autostart. Local `autostart/` and
+  `gui/` paths must keep working for development: `gui/server.ts` stays
+  settings-only so the separate local `autostart` plugin keeps control of its
+  `options.enabled` switch.
 - **Elapsed timer:** start it at the latest user message, not the newest
   assistant step. Assistant messages are per-step, so using them resets the
   timer constantly.

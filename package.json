@@ -7,10 +7,11 @@
   "license": "MIT",
   "keywords": ["opencode", "plugin", "discord", "rich-presence"],
   "exports": {
-    ".": "./gui/server.ts",
+    ".": "./gui/plugin-entry.ts",
     "./gui-experimental": "./gui/plugin/plugin.toml"
   },
   "files": [
+    "gui/plugin-entry.ts",
     "gui/server.ts",
     "gui/config.ts",
     "gui/binary.ts",
