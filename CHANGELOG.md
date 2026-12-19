@@ -15,6 +15,13 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   starts the autostart supervisor, and serves the Discord Presence settings
   RPC; the GUI manifest ships alongside it.
 
+### Fixed
+
+- Network-level failures while downloading the daemon binary (offline, DNS,
+  timeout, or an interrupted response body) now surface a contextual
+  `Could not download opencode-discord-status binary: ...` error with the
+  original cause.
+
 ### Changed
 
 - The Discord Presence settings page uses semantic `ui.badge` components: the

@@ -71,6 +71,18 @@ async function hasExecutable(path: string, platform: NodeJS.Platform): Promise<b
   }
 }
 
+function errorDetail(cause: unknown): string {
+  if (cause instanceof Error) return cause.message.trim() || cause.name || "network error"
+  return String(cause).trim() || "network error"
+}
+
+function downloadFailure(cause: unknown): Error {
+  return new Error(
+    `Could not download opencode-discord-status binary: ${errorDetail(cause)}`,
+    { cause },
+  )
+}
+
 export interface EnsureDiscordBinaryOptions {
   root?: string
   platform?: NodeJS.Platform
@@ -101,16 +113,26 @@ export async function ensureDiscordBinary(
     throw new Error("No fetch implementation available to download the opencode-discord-status binary.")
   }
 
-  const response = await fetchImpl(`${DISCORD_BINARY_RELEASE_URL}/${asset.asset}`, {
-    signal: AbortSignal.timeout(timeoutMs),
-  })
+  let response: Response
+  try {
+    response = await fetchImpl(`${DISCORD_BINARY_RELEASE_URL}/${asset.asset}`, {
+      signal: AbortSignal.timeout(timeoutMs),
+    })
+  } catch (cause) {
+    throw downloadFailure(cause)
+  }
   if (!response.ok) {
     throw new Error(
       `Could not download opencode-discord-status binary (HTTP ${response.status} ${response.statusText}).`,
     )
   }
 
-  const bytes = new Uint8Array(await response.arrayBuffer())
+  let bytes: Uint8Array
+  try {
+    bytes = new Uint8Array(await response.arrayBuffer())
+  } catch (cause) {
+    throw downloadFailure(cause)
+  }
   if (bytes.byteLength > MAX_BINARY_BYTES) {
     throw new Error("Downloaded opencode-discord-status binary is unexpectedly large.")
   }

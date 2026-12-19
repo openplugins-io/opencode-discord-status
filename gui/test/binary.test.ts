@@ -177,6 +177,74 @@ describe("ensureDiscordBinary", () => {
     expect(await readdir(join(root, "bin")).catch(() => [])).toEqual([])
   })
 
+  it("wraps network failures with a contextual download error and cause", async () => {
+    const root = await tempRoot()
+    const cause = new Error("network down")
+    const failure = await ensureDiscordBinary({
+      root,
+      platform: "darwin",
+      arch: "arm64",
+      fetchImpl: async () => {
+        throw cause
+      },
+    }).catch((error: unknown) => error)
+
+    expect(failure).toBeInstanceOf(Error)
+    expect((failure as Error).message).toMatch(
+      /could not download opencode-discord-status binary: network down/i,
+    )
+    expect((failure as Error).cause).toBe(cause)
+    expect(await readdir(join(root, "bin")).catch(() => [])).toEqual([])
+  })
+
+  it("wraps timeout failures with a contextual download error and cause", async () => {
+    const root = await tempRoot()
+    const cause = Object.assign(new Error("The operation timed out."), {
+      name: "TimeoutError",
+    })
+    const failure = await ensureDiscordBinary({
+      root,
+      platform: "darwin",
+      arch: "arm64",
+      fetchImpl: async () => {
+        throw cause
+      },
+    }).catch((error: unknown) => error)
+
+    expect(failure).toBeInstanceOf(Error)
+    expect((failure as Error).message).toMatch(
+      /could not download opencode-discord-status binary: the operation timed out/i,
+    )
+    expect((failure as Error).cause).toBe(cause)
+    expect(await readdir(join(root, "bin")).catch(() => [])).toEqual([])
+  })
+
+  it("wraps response body read failures with a contextual download error and cause", async () => {
+    const root = await tempRoot()
+    const cause = new Error("stream closed")
+    const failure = await ensureDiscordBinary({
+      root,
+      platform: "darwin",
+      arch: "arm64",
+      fetchImpl: async () =>
+        ({
+          ok: true,
+          status: 200,
+          statusText: "OK",
+          arrayBuffer: async () => {
+            throw cause
+          },
+        }) as unknown as Response,
+    }).catch((error: unknown) => error)
+
+    expect(failure).toBeInstanceOf(Error)
+    expect((failure as Error).message).toMatch(
+      /could not download opencode-discord-status binary: stream closed/i,
+    )
+    expect((failure as Error).cause).toBe(cause)
+    expect(await readdir(join(root, "bin")).catch(() => [])).toEqual([])
+  })
+
   it("rejects unsupported platforms without fetching", async () => {
     const root = await tempRoot()
     let calls = 0
